@@ -1,0 +1,21 @@
+import { NextResponse } from 'next/server';
+import { markOrderReady } from '../../../../../lib/db';
+import { assertSameOrigin, requireStaff } from '../../../../../lib/auth';
+
+export const dynamic = 'force-dynamic';
+
+export async function POST(request, { params }) {
+  const id = Number(params.id);
+  if (!Number.isInteger(id)) {
+    return NextResponse.json({ error: 'Invalid order id' }, { status: 400 });
+  }
+
+  try {
+    requireStaff();
+    assertSameOrigin(request);
+    const order = markOrderReady(id);
+    return NextResponse.json({ order });
+  } catch (err) {
+    return NextResponse.json({ error: err.message }, { status: err.status || 500 });
+  }
+}
