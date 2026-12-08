@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getDb, updateProduct } from '../../../../lib/db';
+import { categoryExists, updateProduct } from '../../../../lib/db';
 import { sanitizeOptions } from '../../../../lib/menu';
 import { assertSameOrigin, requireStaff } from '../../../../lib/auth';
 
@@ -31,7 +31,7 @@ export async function PUT(request, { params }) {
     if (p.description !== undefined) patch.description = String(p.description).slice(0, 200);
     if (p.category_id !== undefined) {
       const categoryId = Number(p.category_id);
-      if (!getDb().prepare('select id from categories where id = ?').get(categoryId)) {
+      if (!(await categoryExists(categoryId))) {
         return NextResponse.json({ error: 'Category not found' }, { status: 400 });
       }
       patch.category_id = categoryId;
@@ -47,7 +47,7 @@ export async function PUT(request, { params }) {
     if (p.available !== undefined) patch.available = Boolean(p.available);
     if (p.archived !== undefined) patch.archived = Boolean(p.archived);
 
-    const product = updateProduct(id, patch);
+    const product = await updateProduct(id, patch);
     return NextResponse.json({ product });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: err.status || 500 });

@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request, { params }) {
   try {
-    const order = getPublicOrder(params.token);
+    const order = await getPublicOrder(params.token);
     if (!order) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     return NextResponse.json({ order });
   } catch (err) {

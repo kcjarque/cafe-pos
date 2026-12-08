@@ -5,10 +5,10 @@ import { isStaff } from '../../../../lib/auth';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const settings = getSettings();
+  const settings = await getSettings();
   return NextResponse.json({
     authenticated: isStaff(),
-    admin_pin_is_default: isDefaultPin(),
+    admin_pin_is_default: await isDefaultPin(),
     cafe_name: settings.cafe_name,
   });
 }

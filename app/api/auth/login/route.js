@@ -28,13 +28,13 @@ export async function POST(request) {
   }
 
   const pin = typeof body.pin === 'string' ? body.pin : '';
-  if (!/^\d{4,6}$/.test(pin) || !verifyPin(pin)) {
+  if (!/^\d{4,6}$/.test(pin) || !(await verifyPin(pin))) {
     recordLoginFailure(ip);
     return NextResponse.json({ error: 'Wrong PIN' }, { status: 403 });
   }
 
   clearLoginFailures(ip);
-  const response = NextResponse.json({ ok: true, admin_pin_is_default: isDefaultPin() });
+  const response = NextResponse.json({ ok: true, admin_pin_is_default: await isDefaultPin() });
   response.cookies.set(sessionCookie());
   return response;
 }

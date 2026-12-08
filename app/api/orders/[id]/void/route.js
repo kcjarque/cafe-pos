@@ -13,7 +13,7 @@ export async function POST(request, { params }) {
   try {
     requireStaff();
     assertSameOrigin(request);
-    voidOrder(id);
+    await voidOrder(id);
     return NextResponse.json({ ok: true });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: err.status || 500 });

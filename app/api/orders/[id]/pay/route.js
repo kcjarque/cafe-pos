@@ -25,7 +25,7 @@ export async function POST(request, { params }) {
   }
 
   try {
-    const order = payOrder(id, {
+    const order = await payOrder(id, {
       method: body.payment_method,
       cashTendered: body.cash_tendered_cents,
     });

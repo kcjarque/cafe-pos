@@ -12,7 +12,7 @@ export async function GET(request) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       return NextResponse.json({ error: 'Invalid date' }, { status: 400 });
     }
-    return NextResponse.json({ orders: listOrders(date) });
+    return NextResponse.json({ orders: await listOrders(date) });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: err.status || 500 });
   }
@@ -34,8 +34,8 @@ export async function POST(request) {
   }
 
   try {
-    const items = resolveOrderItems(body.items);
-    const order = createOrder({
+    const items = await resolveOrderItems(body.items);
+    const order = await createOrder({
       items,
       method: body.payment_method,
       cashTendered: body.cash_tendered_cents,

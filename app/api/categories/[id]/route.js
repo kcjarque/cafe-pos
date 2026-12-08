@@ -29,10 +29,10 @@ export async function PUT(request, { params }) {
     if (body.sort_order !== undefined) patch.sort_order = parseInt(body.sort_order, 10) || 0;
     if (body.archived !== undefined) patch.archived = Boolean(body.archived);
 
-    const category = updateCategory(id, patch);
+    const category = await updateCategory(id, patch);
     return NextResponse.json({ category });
   } catch (err) {
-    if (String(err.message).includes('UNIQUE')) {
+    if (err.code === '23505') {
       return NextResponse.json({ error: 'A category with that name already exists' }, { status: 409 });
     }
     return NextResponse.json({ error: err.message }, { status: err.status || 500 });

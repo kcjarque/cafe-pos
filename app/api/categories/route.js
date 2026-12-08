@@ -20,10 +20,10 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Category name is required' }, { status: 400 });
     }
 
-    const category = createCategory({ name: name.slice(0, 40), sort_order: parseInt(body.sort_order, 10) || 0 });
+    const category = await createCategory({ name: name.slice(0, 40), sort_order: parseInt(body.sort_order, 10) || 0 });
     return NextResponse.json({ category });
   } catch (err) {
-    if (String(err.message).includes('UNIQUE')) {
+    if (err.code === '23505') {
       return NextResponse.json({ error: 'A category with that name already exists' }, { status: 409 });
     }
     return NextResponse.json({ error: err.message }, { status: err.status || 500 });

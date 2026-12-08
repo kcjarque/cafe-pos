@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createProduct, getDb } from '../../../lib/db';
+import { categoryExists, createProduct } from '../../../lib/db';
 import { sanitizeOptions } from '../../../lib/menu';
 import { assertSameOrigin, requireStaff } from '../../../lib/auth';
 
@@ -22,11 +22,11 @@ export async function POST(request) {
     if (!String(p.name || '').trim() || !Number.isFinite(price) || price < 0 || !Number.isInteger(categoryId)) {
       return NextResponse.json({ error: 'Name, category, and a valid price are required' }, { status: 400 });
     }
-    if (!getDb().prepare('select id from categories where id = ?').get(categoryId)) {
+    if (!(await categoryExists(categoryId))) {
       return NextResponse.json({ error: 'Category not found' }, { status: 400 });
     }
 
-    const product = createProduct({
+    const product = await createProduct({
       category_id: categoryId,
       name: String(p.name).trim().slice(0, 80),
       description: String(p.description || '').slice(0, 200),

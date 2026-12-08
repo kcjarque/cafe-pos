@@ -13,7 +13,7 @@ export async function POST(request, { params }) {
   try {
     requireStaff();
     assertSameOrigin(request);
-    const order = markOrderReady(id);
+    const order = await markOrderReady(id);
     return NextResponse.json({ order });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: err.status || 500 });

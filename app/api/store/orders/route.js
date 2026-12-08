@@ -28,7 +28,7 @@ export async function POST(request) {
     return NextResponse.json({ error: err.message || 'Invalid JSON' }, { status: err.status || 400 });
   }
 
-  const settings = getSettings();
+  const settings = await getSettings();
   if (settings.store_open === false) {
     return NextResponse.json({ error: 'Online ordering is paused right now' }, { status: 409 });
   }
@@ -47,8 +47,8 @@ export async function POST(request) {
     typeof body.client_id === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(body.client_id) ? body.client_id : null;
 
   try {
-    const items = resolveOrderItems(body.items);
-    const order = createOrder({
+    const items = await resolveOrderItems(body.items);
+    const order = await createOrder({
       items,
       businessDate: todayStr(),
       channel: 'online',

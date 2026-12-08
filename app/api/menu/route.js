@@ -10,7 +10,7 @@ export async function GET(request) {
     if (all && !isStaff()) {
       return NextResponse.json({ error: 'Staff sign-in required' }, { status: 401 });
     }
-    return NextResponse.json(listMenu(all));
+    return NextResponse.json(await listMenu(all));
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: err.status || 500 });
   }
